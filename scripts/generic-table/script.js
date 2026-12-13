@@ -399,8 +399,34 @@ function parseSchedule() {
     }
   }
 
+  function collectDocuments(rootDocument) {
+    const documents = [];
+    try {
+      documents.push(rootDocument);
+      const frames = rootDocument.querySelectorAll("iframe, frame");
+      for (const frame of frames) {
+        try {
+          const frameDocument =
+            frame.contentDocument ||
+            (frame.contentWindow && frame.contentWindow.document);
+          if (frameDocument) {
+            documents.push(...collectDocuments(frameDocument));
+          }
+        } catch (error) {
+          // 跨域 iframe 无法访问，忽略
+        }
+      }
+    } catch (error) {
+      // 忽略访问异常
+    }
+    return documents;
+  }
+
   const candidates = [];
-  const tables = Array.from(document.querySelectorAll("table"));
+  const tables = [];
+  for (const doc of collectDocuments(document)) {
+    tables.push(...Array.from(doc.querySelectorAll("table")));
+  }
 
   for (const table of tables) {
     const rows = Array.from(table.rows || []);

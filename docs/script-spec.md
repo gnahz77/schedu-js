@@ -221,7 +221,38 @@ function weekdayFromText(text) {
 }
 ```
 
-### 5.4 解析失败时给出明确原因
+### 5.4 处理 iframe 中的课表
+
+部分教务系统会把课表放在 iframe 中。如果 iframe 与主页面同源，可以递归读取：
+
+```js
+function collectDocuments(rootDocument) {
+  const documents = [rootDocument];
+  const frames = rootDocument.querySelectorAll("iframe, frame");
+  for (const frame of frames) {
+    try {
+      const frameDocument =
+        frame.contentDocument ||
+        (frame.contentWindow && frame.contentWindow.document);
+      if (frameDocument) {
+        documents.push(...collectDocuments(frameDocument));
+      }
+    } catch (error) {
+      // 跨域 iframe 无法访问
+    }
+  }
+  return documents;
+}
+
+const tables = [];
+for (const doc of collectDocuments(document)) {
+  tables.push(...doc.querySelectorAll("table"));
+}
+```
+
+跨域 iframe 无法通过 JavaScript 读取，这种情况下请让用户直接在课表所在页面打开，或由学校系统提供同源页面。
+
+### 5.5 解析失败时给出明确原因
 
 ```js
 if (!table) {
@@ -232,11 +263,11 @@ if (!table) {
 }
 ```
 
-### 5.5 不要在脚本中保存状态
+### 5.6 不要在脚本中保存状态
 
 每次解析请从当前页面重新读取数据，不要依赖上一次执行的全局变量。SchedU 每次点击「解析导入」都会重新注入并执行脚本。
 
-### 5.6 控制脚本体积
+### 5.7 控制脚本体积
 
 请提交未压缩、可读的源码。不要提交混淆代码、动态加载的远程代码或 `eval` 执行的外部内容。
 
