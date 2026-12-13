@@ -66,14 +66,13 @@ function findCourse(courses, name) {
   return courses.find((course) => course.name === name);
 }
 
-function run() {
+function runScript(mockDocument) {
   const script = fs.readFileSync(SCRIPT_PATH, "utf8");
   const context = {
-    document: createMockDocument(),
+    document: mockDocument,
     console: console
   };
   vm.createContext(context);
-
   vm.runInContext(script, context, { filename: SCRIPT_PATH });
 
   assert(
@@ -81,11 +80,18 @@ function run() {
     "脚本未导出 parseSchedule 函数"
   );
 
-  const result = context.parseSchedule();
+  return context.parseSchedule();
+}
+
+function testBasicTable() {
+  const result = runScript(createMockDocument());
 
   assert(result && result.success === true, "脚本返回 success=false");
   assert(Array.isArray(result.courses), "脚本未返回 courses 数组");
-  assert(result.courses.length === 3, `课程数量应为 3，实际为 ${result.courses.length}`);
+  assert(
+    result.courses.length === 3,
+    `课程数量应为 3，实际为 ${result.courses.length}`
+  );
 
   const math = findCourse(result.courses, "高等数学");
   assert(math, "未解析到高等数学");
@@ -118,8 +124,80 @@ function run() {
       JSON.stringify([1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12]),
     "线性代数多段周次解析错误"
   );
+}
 
-  console.log("✓ 通用表格脚本测试通过（3 门课程）");
+function createRowspanDocument() {
+  const header = row([
+    cell("节次"),
+    cell("星期一"),
+    cell("星期二"),
+    cell("星期三"),
+    cell("星期四"),
+    cell("星期五")
+  ]);
+
+  // 合并两行的课程单元格，模拟 rowspan=2
+  const spannedCourse = cell("高等数学\n张三\nA101\n1-16周", 1, 2);
+
+  const firstRow = row([
+    cell("1-2节"),
+    spannedCourse,
+    cell(""),
+    cell(""),
+    cell(""),
+    cell("")
+  ]);
+
+  // 第二行没有 col1 的单元格，后续单元格从 col2 开始
+  const secondRow = row([
+    cell("3-4节"),
+    cell(""),
+    cell(""),
+    cell(""),
+    cell("")
+  ]);
+
+  const table = { rows: [header, firstRow, secondRow] };
+  return {
+    querySelectorAll(selector) {
+      return selector === "table" ? [table] : [];
+    }
+  };
+}
+
+function testRowspanTable() {
+  const result = runScript(createRowspanDocument());
+
+  assert(result && result.success === true, "rowspan 用例返回 success=false");
+  assert(result.courses.length === 2, "rowspan 用例应解析出两条节次记录");
+
+  const sections = result.courses.map((course) =>
+    JSON.stringify(course.sections)
+  );
+  assert(
+    sections.includes(JSON.stringify([1, 2])),
+    "rowspan 用例缺少 1-2 节记录"
+  );
+  assert(
+    sections.includes(JSON.stringify([3, 4])),
+    "rowspan 用例缺少 3-4 节记录"
+  );
+  assert(
+    result.courses.every(
+      (course) =>
+        course.name === "高等数学" &&
+        course.teacher === "张三" &&
+        course.position === "A101" &&
+        course.day === 1
+    ),
+    "rowspan 用例课程字段解析错误"
+  );
+}
+
+function run() {
+  testBasicTable();
+  testRowspanTable();
+  console.log("✓ 通用表格脚本测试通过（基础表格 + 合并单元格）");
 }
 
 try {
