@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "name": "SchedU JS 脚本仓库",
+  "updatedAt": "2026-12-13",
+  "scripts": [
+    {
+      "id": "generic-table",
+      "name": "通用表格课表（启发式）",
+      "school": "通用",
+      "description": "适用于表头包含星期、行标题包含节次、单元格包含课程文本的简单表格课表。若你的教务系统结构较复杂，请复制本脚本并按页面结构调整选择器。",
+      "author": "gnahz77",
+      "version": "1.0.0",
+      "entry": "parseSchedule",
+      "path": "scripts/generic-table/script.js",
+      "tags": [
+        "通用",
+        "表格",
+        "启发式"
+      ],
+      "updatedAt": "2026-12-13"
+    }
+  ]
+}

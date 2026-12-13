@@ -1,0 +1,24 @@
+name: Validate scripts
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Validate metadata, scripts and index
+        run: npm run validate
+
+      - name: Run script tests
+        run: npm test

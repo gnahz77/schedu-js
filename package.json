@@ -1,0 +1,13 @@
+{
+  "name": "schedu-js",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SchedU 教务系统 JS 导入脚本仓库",
+  "scripts": {
+    "build-index": "node tools/build-index.js",
+    "validate": "node tools/validate.js",
+    "test": "node tools/test-generic-table.js",
+    "validate:fix": "node tools/build-index.js && node tools/validate.js && node tools/test-generic-table.js"
+  },
+  "license": "MIT"
+}

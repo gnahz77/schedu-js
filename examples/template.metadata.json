@@ -1,0 +1,12 @@
+{
+  "id": "your-script-id",
+  "name": "你的学校教务系统",
+  "school": "你的学校",
+  "description": "适配你学校教务系统的课表页面",
+  "author": "your-github-name",
+  "version": "1.0.0",
+  "entry": "parseSchedule",
+  "tags": ["教务系统类型"],
+  "match": ["jw.your-school.edu.cn"],
+  "updatedAt": "2026-12-13"
+}
